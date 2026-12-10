@@ -15,7 +15,7 @@
       <p class="tag">LINK → MP3</p>
       <h2>Twój dźwięk.<br><em>Twój format.</em></h2>
       <p class="intro">Wklej bezpośredni link do pliku audio lub wideo. Resztą zajmie się Wolf.</p>
-      <form id="convert-form">
+      <form id="convert-form">\n        <label for="server">SERWER KONWERTERA (HTTPS)</label>\n        <input id="server" type="url" placeholder="https://twoj-serwer.example" autocomplete="url">\n        <p class="server-help">Adres serwera ustawisz po wdrożeniu backendu. Wersja Android korzysta z tego samego serwera.</p>
         <label for="url">LINK DO PLIKU</label>
         <input id="url" name="url" type="url" placeholder="https://serwer.pl/audio.wav" required autocomplete="url">
         <div class="row"><div class="quality"><label for="bitrate">JAKOŚĆ MP3</label><select id="bitrate" name="bitrate"><option value="128">128 kbps — mniejszy plik</option><option value="192" selected>192 kbps — balans</option><option value="320">320 kbps — najwyższa</option></select></div>
