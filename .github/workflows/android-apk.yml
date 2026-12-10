@@ -35,6 +35,8 @@ jobs:
         run: npm run build:web
       - name: Generate Android project
         run: npx cap add android
+      - name: Configure Android share target
+        run: node scripts/configure-android-share.mjs
       - name: Sync Android project
         run: npx cap sync android
       - name: Build debug APK
