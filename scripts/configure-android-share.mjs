@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const manifestPath = 'android/app/src/main/AndroidManifest.xml';
 let xml = await readFile(manifestPath, 'utf8');
-const activities = [...xml.matchAll(/<activity\\b[^>]*>/g)];
+const activities = [...xml.matchAll(/<activity\\s[^>]*>/g)];
 const mainActivity = activities.find(match => /android:name="[^"]*MainActivity"/.test(match[0]));
 if (!mainActivity) throw new Error('Could not find MainActivity in AndroidManifest.xml');
 
@@ -18,12 +18,13 @@ const closingActivity = xml.indexOf('</activity>', mainActivity.index + openTag.
 if (closingActivity < 0) throw new Error('Could not find end of MainActivity in AndroidManifest.xml');
 const activityBlock = xml.slice(mainActivity.index, closingActivity);
 if (!activityBlock.includes('android.intent.action.SEND')) {
-  const filter = `
-      <intent-filter>
-        <action android:name="android.intent.action.SEND" />
-        <category android:name="android.intent.category.DEFAULT" />
-        <data android:mimeType="text/plain" />
-      </intent-filter>`;
+  const filter = [
+    '      <intent-filter>',
+    '        <action android:name="android.intent.action.SEND" />',
+    '        <category android:name="android.intent.category.DEFAULT" />',
+    '        <data android:mimeType="text/plain" />',
+    '      </intent-filter>',
+  ].join('\\n');
   xml = xml.slice(0, closingActivity) + filter + '\\n    ' + xml.slice(closingActivity);
 }
 

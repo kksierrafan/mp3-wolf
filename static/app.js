@@ -1,7 +1,3 @@
-import { Capacitor } from '@capacitor/core';
-import { Browser } from '@capacitor/browser';
-import { CapacitorShareTarget } from '@capgo/capacitor-share-target';
-
 const form = document.querySelector('#convert-form');
 const button = document.querySelector('#submit');
 const buttonLabel = button.querySelector('span');
@@ -81,17 +77,19 @@ function handleSharedText(text) {
 
 function updateRoute() {
   const useNoTube = Boolean(getNoTubeUrl(urlInput.value));
-  buttonLabel.textContent = useNoTube ? 'Pobierz MP3 przez NoTube' : 'Konwertuj plik';
-  serverOptions.hidden = useNoTube;
-  quality.hidden = useNoTube;
+  const hasValue = urlInput.value.trim().length > 0;
+  buttonLabel.textContent = useNoTube || !hasValue ? 'Pobierz MP3 przez NoTube' : 'Konwertuj plik';
+  serverOptions.hidden = useNoTube || !hasValue;
+  quality.hidden = useNoTube || !hasValue;
 }
 
-async function openNoTube(targetUrl) {
-  if (Capacitor.isNativePlatform()) {
-    await Browser.open({ url: targetUrl });
-  } else {
-    window.location.assign(targetUrl);
+function openNoTube(targetUrl) {
+  if (window.mp3WolfNativeShare) {
+    window.dispatchEvent(new CustomEvent('mp3wolf:open-external', { detail: { url: targetUrl } }));
+    status.textContent = 'Otwieram NoTube w przeglądarce…';
+    return;
   }
+  window.location.assign(targetUrl);
 }
 
 urlInput.addEventListener('input', updateRoute);
@@ -102,16 +100,7 @@ form.addEventListener('submit', async event => {
 
   const targetUrl = getNoTubeUrl(urlInput.value);
   if (targetUrl) {
-    button.disabled = true;
-    status.textContent = 'Otwieram NoTube w przeglądarce…';
-    try {
-      await openNoTube(targetUrl);
-      status.textContent = 'Link przekazany do NoTube. Dokończ pobieranie w otwartej przeglądarce.';
-    } catch {
-      status.textContent = 'Nie udało się otworzyć NoTube. Spróbuj ponownie.';
-    } finally {
-      button.disabled = false;
-    }
+    openNoTube(targetUrl);
     return;
   }
 
@@ -159,15 +148,20 @@ form.addEventListener('submit', async event => {
   }
 });
 
+window.addEventListener('mp3wolf:share-received', event => handleSharedText(event.detail?.text || ''));
+window.addEventListener('mp3wolf:external-opened', () => {
+  status.textContent = 'NoTube otwarty. Dokończ pobieranie w przeglądarce.';
+});
+window.addEventListener('mp3wolf:external-error', () => {
+  status.textContent = 'Nie udało się otworzyć NoTube. Spróbuj ponownie.';
+});
+window.mp3WolfShareAppReady = true;
+
+for (const text of window.mp3WolfPendingShares || []) {
+  handleSharedText(text);
+}
+window.mp3WolfPendingShares = [];
+
 const sharedParams = new URLSearchParams(window.location.search);
 const sharedFromWeb = [sharedParams.get('url'), sharedParams.get('text')].filter(Boolean).join('\n');
 if (sharedFromWeb) handleSharedText(sharedFromWeb);
-
-if (Capacitor.getPlatform() === 'android') {
-  CapacitorShareTarget.addListener('shareReceived', event => {
-    const text = [event.title, ...(event.texts || [])].filter(Boolean).join('\n');
-    handleSharedText(text);
-  }).catch(error => {
-    console.warn('MP3 Wolf share target could not start', error);
-  });
-}

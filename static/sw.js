@@ -1,8 +1,8 @@
-const CACHE = 'mp3-wolf-v2';
+const CACHE = 'mp3-wolf-v3';
 const ASSETS = [
   '/',
   '/static/style.css',
-  '/static/app.bundle.js',
+  '/static/app.js',
   '/static/manifest.webmanifest',
   '/static/wolf.svg',
 ];
