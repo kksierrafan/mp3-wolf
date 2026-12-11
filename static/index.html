@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="MP3 Wolf — odbieraj udostępnione linki i przekazuj filmy YouTube do NoTube">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" href="/static/wolf.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <title>MP3 Wolf</title>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="mark">🐺</div>
+      <div><p class="eyebrow">WOLF AUDIO LAB</p><h1>MP3 <span>WOLF</span></h1></div>
+    </header>
+    <section class="panel">
+      <p class="tag">LINK → MP3</p>
+      <h2>Twój dźwięk.<br><em>Twój format.</em></h2>
+      <p class="intro">Udostępnij link z YouTube do MP3 WOLF — link zostanie przejęty automatycznie. Domyślna obsługa YouTube otwiera NoTube.</p>
+      <form id="convert-form">
+        <div id="server-options">
+          <label for="server">SERWER KONWERTERA (HTTPS)</label>
+          <input id="server" type="url" placeholder="https://twoj-serwer.example" autocomplete="url">
+          <p class="server-help">Serwer MP3 Wolf jest potrzebny tylko do konwersji bezpośrednich linków do plików.</p>
+        </div>
+        <label for="url">LINK DO FILMU LUB PLIKU</label>
+        <input id="url" name="url" type="url" placeholder="https://www.youtube.com/watch?v=…" required autocomplete="url">
+        <div class="row">
+          <div class="quality">
+            <label for="bitrate">JAKOŚĆ MP3</label>
+            <select id="bitrate" name="bitrate">
+              <option value="128">128 kbps — mniejszy plik</option>
+              <option value="192" selected>192 kbps — balans</option>
+              <option value="320">320 kbps — najwyższa</option>
+            </select>
+          </div>
+          <button id="submit" type="submit"><span>Pobierz MP3 przez NoTube</span><b>↗</b></button>
+        </div>
+      </form>
+      <div id="status" class="status" role="status" aria-live="polite">Gotowy do działania.</div>
+      <a id="download" class="download" hidden>Pobierz MP3 ↓</a>
+    </section>
+    <footer><span>MP3 WOLF <b>·</b> MVP 0.1</span><span>Pliki tymczasowe · Bez konta</span></footer>
+    <p class="fineprint">Pobieraj wyłącznie materiały własne, dostępne na licencji pozwalającej na pobranie lub takie, do których masz zgodę. NoTube otworzy się w przeglądarce.</p>
+  </main>
+  <script src="/static/app.js"></script>
+  <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/static/sw.js');</script>
+</body>
+</html>
