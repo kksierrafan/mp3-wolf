@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const manifestPath = 'android/app/src/main/AndroidManifest.xml';
 let xml = await readFile(manifestPath, 'utf8');
-const activities = [...xml.matchAll(/<activity\\s[^>]*>/g)];
+const activities = [...xml.matchAll(/<activity\s[^>]*>/g)];
 const mainActivity = activities.find(match => /android:name="[^"]*MainActivity"/.test(match[0]));
 if (!mainActivity) throw new Error('Could not find MainActivity in AndroidManifest.xml');
 
@@ -24,8 +24,8 @@ if (!activityBlock.includes('android.intent.action.SEND')) {
     '        <category android:name="android.intent.category.DEFAULT" />',
     '        <data android:mimeType="text/plain" />',
     '      </intent-filter>',
-  ].join('\\n');
-  xml = xml.slice(0, closingActivity) + filter + '\\n    ' + xml.slice(closingActivity);
+  ].join('\n');
+  xml = xml.slice(0, closingActivity) + filter + '\n    ' + xml.slice(closingActivity);
 }
 
 await writeFile(manifestPath, xml);
